@@ -4406,6 +4406,13 @@ void readQuery(aeEventLoop *el, int fd, void *privdata, int mask){
     proxyLogDebug("Read %d bytes into req. " REQID_PRINTF_FMT ", buffer is "
                   "%zu bytes", nread, REQID_PRINTF_ARG(req),
                   sdslen(req->buffer));
+    /* Reject oversized query buffers to prevent OOM attacks */
+    if (sdslen(req->buffer) > (size_t)(512 * 1024 * 1024)) {
+        proxyLogWarn("Client query buffer exceeded 512MB limit, "
+                     "closing connection (thread: %d)", c->thread_id);
+        freeClient(c);
+        return;
+    }
     /*TODO: support max query buffer length */
     int parsing_status = PARSE_STATUS_OK;
     clientRequest *next = req;
