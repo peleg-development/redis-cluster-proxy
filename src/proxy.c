@@ -3369,6 +3369,14 @@ static int parseRequest(clientRequest *req, sds *err) {
                         goto cleanup;
                     }
                 }
+                if (lc > 10000) {
+                    if (err) {
+                        *err = sdsnew("Protocol error: multibulk length "
+                                      "exceeds maximum of 10000");
+                        status = PARSE_STATUS_ERROR;
+                        goto cleanup;
+                    }
+                }
                 req->query_offset += (len + 2);
                 req->pending_bulks = lc;
                 if (req->query_offset >= buflen) {
