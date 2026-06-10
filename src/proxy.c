@@ -3439,7 +3439,7 @@ static int parseRequest(clientRequest *req, sds *err) {
                         status = PARSE_STATUS_ERROR;
                         goto cleanup;
                     }
-                    int endarg = req->query_offset + arglen;
+                    long long endarg = (long long)req->query_offset + arglen;
                     if (endarg >= buflen) {
                         status = PARSE_STATUS_INCOMPLETE;
                         goto cleanup;
